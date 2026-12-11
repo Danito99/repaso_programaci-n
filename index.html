@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Examen de práctica · Programación 12°</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/fraunces@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/fraunces@5/800.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5/400.css">
+<style>
+  :root{
+    --bg:#f4f5f9; --card:#fff; --ink:#1d2433; --muted:#5d6678; --line:#e3e6ee;
+    --accent:#3b4cca; --accent-soft:#eef0fd; --ok:#1f8a4c; --ok-soft:#e8f6ee;
+    --bad:#c0362c; --bad-soft:#fdeceb; --code:#1e2230; --code-ink:#e8eaf2;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Atkinson Hyperlegible",Verdana,sans-serif;font-size:17px;background:var(--bg);color:var(--ink);line-height:1.5}
+  header{background:var(--accent);color:#fff;padding:28px 20px 22px}
+  header .wrap{max-width:900px;margin:0 auto}
+  header h1{margin:0 0 6px;font-size:2rem;font-family:"Fraunces",Georgia,serif;font-weight:800;letter-spacing:-.01em}
+  section.block > h2,#summary h2{font-family:"Fraunces",Georgia,serif;font-weight:600}
+  .big{font-family:"Fraunces",Georgia,serif}
+  header p{margin:0;opacity:.9}
+  .bar{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.04)}
+  .bar .wrap{max-width:900px;margin:0 auto;padding:10px 20px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .bar nav{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+  .bar nav a{font-size:.85rem;text-decoration:none;color:var(--accent);background:var(--accent-soft);padding:5px 10px;border-radius:999px}
+  .score{font-weight:700;font-size:.95rem}
+  main{max-width:900px;margin:0 auto;padding:20px}
+  section.block{margin:26px 0 40px}
+  section.block > h2{font-size:1.25rem;margin:0 0 4px}
+  .inst{color:var(--muted);margin:0 0 16px;font-size:.95rem}
+  .tip{background:#fff8e6;border:1px solid #f1dfa8;border-radius:10px;padding:10px 14px;font-size:.92rem;margin-bottom:16px}
+  .q{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px;transition:border-color .2s}
+  .q.ok{border-color:var(--ok)} .q.bad{border-color:var(--bad)}
+  .q .num{display:inline-block;background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:.8rem;border-radius:6px;padding:2px 8px;margin-bottom:6px}
+  .q .stem{font-weight:600;margin:2px 0 10px}
+  .opts label{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0;cursor:pointer}
+  .opts label:hover{background:#fafbff}
+  .opts input{margin-top:4px}
+  .opts label.correct{background:var(--ok-soft);border-color:var(--ok)}
+  .opts label.wrong{background:var(--bad-soft);border-color:var(--bad)}
+  pre.code{background:var(--code);color:var(--code-ink);border-radius:10px;padding:12px 14px;overflow-x:auto;font-size:.9rem;margin:6px 0 12px;counter-reset:ln}
+  pre.code .l{display:block;counter-increment:ln;white-space:pre}
+  pre.code .l::before{content:counter(ln);display:inline-block;width:1.8em;margin-right:10px;color:#7d859c;text-align:right}
+  code,pre,input.blank,.pline{font-family:"JetBrains Mono",Consolas,monospace}
+  input.txt{font-size:1rem;padding:8px 10px;border:1px solid #c9cedb;border-radius:8px;width:180px}
+  select{font-size:.95rem;padding:7px 8px;border:1px solid #c9cedb;border-radius:8px;background:#fff;max-width:100%}
+  .match{display:grid;grid-template-columns:1fr 210px;gap:10px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line)}
+  .match:last-child{border-bottom:0}
+  .match.ok select{border-color:var(--ok);background:var(--ok-soft)}
+  .match.bad select{border-color:var(--bad);background:var(--bad-soft)}
+  .match .fix{grid-column:1/-1;font-size:.88rem;color:var(--bad)}
+  input.blank{background:#2c3245;color:#ffe08a;border:1px dashed #8d95ad;border-radius:5px;padding:1px 4px;font-size:.9rem;width:70px;text-align:center}
+  input.blank.ok{border:2px solid #4fd18b;color:#4fd18b}
+  input.blank.bad{border:2px solid #ff7a6e;color:#ff7a6e}
+  .plist{list-style:none;padding:0;margin:6px 0}
+  .pline{display:flex;align-items:center;gap:8px;background:var(--code);color:var(--code-ink);border-radius:8px;padding:6px 8px;margin:5px 0;white-space:pre;font-size:.9rem}
+  .pline .txt{flex:1;overflow-x:auto}
+  .pline button{background:#3a4158;color:#fff;border:0;border-radius:6px;width:30px;height:28px;cursor:pointer;font-size:.9rem}
+  .pline button:disabled{opacity:.3;cursor:default}
+  .pline.ok{outline:2px solid #4fd18b} .pline.bad{outline:2px solid #ff7a6e}
+  .fb{display:none;margin-top:12px;border-radius:10px;padding:10px 14px;font-size:.93rem}
+  .fb.show{display:block}
+  .fb.ok{background:var(--ok-soft);color:#14532d}
+  .fb.bad{background:var(--bad-soft);color:#6b1d17}
+  .fb ol{margin:6px 0 0;padding-left:22px}
+  .fb table{border-collapse:collapse;margin-top:8px;font-size:.88rem;background:#fff}
+  .fb th,.fb td{border:1px solid #d9b9b5;padding:4px 10px;text-align:center}
+  .fb.ok th,.fb.ok td{border-color:#b6dcc5}
+  .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+  button.main{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:10px 18px;font-size:.95rem;font-weight:600;cursor:pointer}
+  button.sec{background:#fff;color:var(--accent);border:2px solid var(--accent);border-radius:10px;padding:8px 16px;font-size:.95rem;font-weight:600;cursor:pointer}
+  .bscore{font-weight:700;margin-left:6px;align-self:center}
+  #summary{display:none;background:var(--card);border:2px solid var(--accent);border-radius:14px;padding:18px 20px;margin-top:20px}
+  #summary.show{display:block}
+  #summary h2{margin-top:0}
+  #summary table{border-collapse:collapse;width:100%;margin:8px 0 12px}
+  #summary td,#summary th{border-bottom:1px solid var(--line);padding:8px;text-align:left}
+  .big{font-size:2rem;font-weight:800;color:var(--accent)}
+  @media (max-width:600px){.match{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Examen de práctica · Programación 12°</h1>
+  <p>Algoritmos, diagramas de flujo, Batch y Python. Contesta, revisa cada bloque y lee el procedimiento de lo que fallaste.</p>
+</div></header>
+
+<div class="bar"><div class="wrap">
+  <nav>
+    <a href="#b1">I. Opción múltiple</a>
+    <a href="#b2">II. Columnas</a>
+    <a href="#b3">III. ¿Qué imprime?</a>
+    <a href="#b4">IV. Encuentra el error</a>
+    <a href="#b5">V. Completa</a>
+    <a href="#b6">VI. Ordena</a>
+  </nav>
+  <span class="score" id="topScore"></span>
+  <button class="main" onclick="gradeAll()">Calificar todo</button>
+</div></div>
+
+<main>
+  <section class="block" id="b1">
+    <h2>Bloque I · Opción múltiple</h2>
+    <p class="inst">Elige una sola opción por pregunta.</p>
+    <div id="mc"></div>
+    <div class="btns"><button class="main" onclick="check('mc')">Revisar bloque I</button><span class="bscore" id="s-mc"></span></div>
+  </section>
+
+  <section class="block" id="b2">
+    <h2>Bloque II · Relación de columnas</h2>
+    <p class="inst">Elige qué concepto corresponde a cada descripción.</p>
+    <div class="q" id="match"></div>
+    <div class="btns"><button class="main" onclick="check('match')">Revisar bloque II</button><span class="bscore" id="s-match"></span></div>
+  </section>
+
+  <section class="block" id="b3">
+    <h2>Bloque III · Procedimientos: ¿qué imprime?</h2>
+    <p class="inst">Sigue el código línea por línea, como si fueras la computadora.</p>
+    <div class="tip"><b>Cómo rastrear código:</b> escribe en tu cuaderno una tabla con una columna por variable. Avanza una línea a la vez y actualiza el valor cada vez que cambie. En un <code>if</code>, sustituye los valores y decide si la condición es Verdadera o Falsa.</div>
+    <div id="trace"></div>
+    <div class="btns"><button class="main" onclick="check('trace')">Revisar bloque III</button><span class="bscore" id="s-trace"></span></div>
+  </section>
+
+  <section class="block" id="b4">
+    <h2>Bloque IV · Procedimientos: encuentra el error</h2>
+    <p class="inst">Cada programa tiene un error. Elige cuál es.</p>
+    <div id="err"></div>
+    <div class="btns"><button class="main" onclick="check('err')">Revisar bloque IV</button><span class="bscore" id="s-err"></span></div>
+  </section>
+
+  <section class="block" id="b5">
+    <h2>Bloque V · Completa el programa del menú</h2>
+    <p class="inst">Este es el mismo tipo de programa que harás en el caso práctico. Escribe en cada espacio amarillo lo que falta.</p>
+    <div class="q" id="fill"></div>
+    <div class="btns"><button class="main" onclick="check('fill')">Revisar bloque V</button><span class="bscore" id="s-fill"></span></div>
+  </section>
+
+  <section class="block" id="b6">
+    <h2>Bloque VI · Ordena el procedimiento</h2>
+    <p class="inst">Usa las flechas ▲ ▼ para acomodar las líneas en el orden correcto.</p>
+    <div id="parsons"></div>
+    <div class="btns"><button class="main" onclick="check('parsons')">Revisar bloque VI</button><span class="bscore" id="s-parsons"></span></div>
+  </section>
+
+  <div id="summary"></div>
+  <div class="btns" style="margin:24px 0 60px">
+    <button class="main" onclick="gradeAll()">Calificar todo</button>
+    <button class="sec" onclick="resetAll()">Nuevo intento (revuelve preguntas)</button>
+  </div>
+</main>
+
+<script>
+/* ================== DATOS ================== */
+const MC = [
+  {q:"Un algoritmo bien hecho debe ser:", o:["Preciso, definido y finito","Largo y detallado","Escrito siempre en Python","Infinito para no detenerse"], a:0,
+   s:["Preciso: cada paso es claro, sin ambigüedad.","Definido: con la misma entrada da el mismo resultado.","Finito: termina en algún momento."]},
+  {q:"En un diagrama de flujo, ¿qué figura se usa para una decisión (Sí / No)?", o:["Rombo","Rectángulo","Óvalo","Paralelogramo"], a:0,
+   s:["Rombo = pregunta o decisión, del que salen dos flechas (Sí / No).","Rectángulo = proceso, óvalo = inicio/fin, paralelogramo = entrada/salida."]},
+  {q:"¿Qué figura representa leer un dato o mostrar un resultado?", o:["Paralelogramo","Rombo","Óvalo","Rectángulo"], a:0,
+   s:["Entrada y salida de datos (leer / mostrar) se dibujan con un paralelogramo."]},
+  {q:"Caso: saber si un alumno aprobó (calificación ≥ 6) requiere una estructura:", o:["Condicional","Secuencial","Repetitiva","Ninguna"], a:0,
+   s:["Hay que tomar una decisión según una condición (calificación ≥ 6).","Las decisiones usan estructura condicional: SI… ENTONCES… SINO / if…else."]},
+  {q:"Caso: mostrar los números del 1 al 100 requiere una estructura:", o:["Repetitiva","Condicional","Secuencial","Ninguna"], a:0,
+   s:["La misma acción (mostrar un número) se repite muchas veces.","Repetir = estructura repetitiva o cíclica (while, for, MIENTRAS)."]},
+  {q:"En Batch (.bat), ¿qué comando limpia la pantalla?", o:["cls","clear","clean","echo"], a:0,
+   s:["cls (clear screen) borra la consola en Windows.","clear es el equivalente en Linux, no en Batch."]},
+  {q:"En Batch, ¿qué instrucción permite hacer una operación aritmética, como sumar?", o:["set /a","set /p","echo","goto"], a:0,
+   s:["set /a = aritmética (a de arithmetic). Ej.: set /a total=x+y","set /p = pedir un dato al usuario (p de prompt)."]},
+  {q:"En Batch, ¿qué operador significa «menor que»?", o:["LSS","GTR","EQU","NEQ"], a:0,
+   s:["LSS = less (menor que)","GTR = greater (mayor que)","EQU = equal (igual)","NEQ = not equal (diferente)"]},
+  {q:"En Batch, ¿para qué sirve @echo off al inicio del archivo?", o:["Ocultar los comandos y mostrar solo los resultados","Apagar la computadora","Borrar los mensajes","Terminar el programa"], a:0,
+   s:["Sin @echo off, la consola muestra cada comando antes de ejecutarlo.","Con @echo off solo se ven los mensajes que tú imprimes con echo."]},
+  {q:"En Python, ¿qué función se usa para pedir un dato al usuario?", o:["input()","print()","read()","scan()"], a:0,
+   s:["input() muestra un mensaje y espera a que el usuario escriba algo.","print() solo muestra información, no la pide."]},
+  {q:"En Python, input() SIEMPRE devuelve un dato de tipo:", o:["Cadena (str)","Entero (int)","Real (float)","Booleano"], a:0,
+   s:["Aunque el usuario escriba 25, input() lo guarda como el texto \"25\".","Por eso, para hacer cuentas se convierte: int(input(...)) o float(input(...))."]},
+  {q:"En Python, ¿qué operador da el residuo de una división?", o:["%","/","//","**"], a:0,
+   s:["% = residuo (módulo). Ej.: 17 % 5 = 2","/ = división normal, // = división entera, ** = potencia.","Con % se sabe si un número es par: n % 2 == 0."]},
+  {q:"¿Qué tipo de dato es «Ana López»?", o:["Cadena","Entero","Real","Lógico"], a:0,
+   s:["Es una secuencia de caracteres (texto), por eso es una cadena."]},
+  {q:"¿Qué tipo de dato es 9.5?", o:["Real","Entero","Cadena","Lógico"], a:0,
+   s:["Tiene parte decimal, así que es real (float en Python)."]},
+  {q:"En Python, ¿qué símbolo se usa para COMPARAR si dos valores son iguales?", o:["==","=","!=","=>"], a:0,
+   s:["= asigna un valor: x = 5 (guarda 5 en x).","== compara: x == 5 (pregunta si x vale 5).","!= significa «diferente de»."]}
+];
+
+const MATCH_OPTS = ["Óvalo","Rectángulo","Rombo","Paralelogramo","Conector","Entero","Cadena","Contador","Etiqueta (:menu)","cls"];
+const MATCH = [
+  {d:"Representa el inicio o el fin de un diagrama de flujo.", a:"Óvalo"},
+  {d:"Indica una acción o un cálculo (por ejemplo: area = 3.1416 * r²).", a:"Rectángulo"},
+  {d:"Indica una decisión lógica con salidas Sí / No.", a:"Rombo"},
+  {d:"Entrada o salida de datos (leer o mostrar).", a:"Paralelogramo"},
+  {d:"Círculo pequeño que une partes del diagrama que están separadas.", a:"Conector"},
+  {d:"Tipo de dato para números sin decimales, como 15 o −4.", a:"Entero"},
+  {d:"Tipo de dato para texto, como un nombre o una frase.", a:"Cadena"},
+  {d:"Variable que aumenta de uno en uno para contar las vueltas de un ciclo.", a:"Contador"},
+  {d:"Punto de un script Batch al que salta la instrucción goto.", a:"Etiqueta (:menu)"},
+  {d:"Comando Batch que limpia la consola antes de mostrar información nueva.", a:"cls"}
+];
+
+const TRACE = [
+  {k:"mc", q:"¿Qué se muestra en pantalla?", code:`a = 7
+b = 12
+if a > b:
+    print("a es mayor")
+elif a < b:
+    print("b es mayor")
+else:
+    print("son iguales")`,
+   o:["b es mayor","a es mayor","son iguales","Se muestran los tres mensajes"], a:0,
+   s:["a = 7 y b = 12.","Línea 3: ¿7 > 12? Falso → se salta el print del if.","Línea 5: ¿7 < 12? Verdadero → entra al elif e imprime «b es mayor».","Una vez que entra a un bloque, ya no revisa los demás (el else se ignora)."]},
+  {k:"num", q:"¿Qué número se muestra? (escribe el número)", code:`r = 3
+area = 3.1416 * r ** 2
+print(round(area, 2))`, a:28.27, tol:0.006,
+   s:["La potencia va primero: r ** 2 = 3 × 3 = 9.","Luego la multiplicación: 3.1416 × 9 = 28.2744.","round(28.2744, 2) redondea a 2 decimales → 28.27."]},
+  {k:"num", q:"¿Cuánto vale n % 2? (escribe el número)", code:`n = 15
+if n % 2 == 0:
+    print("par")
+else:
+    print("impar")`, a:1, tol:0,
+   s:["Divide 15 entre 2: cabe 7 veces (2 × 7 = 14).","Residuo: 15 − 14 = 1. Entonces n % 2 = 1.","¿1 == 0? Falso → se va al else e imprime «impar»."]},
+  {k:"num", q:"¿Qué número se imprime al final?", code:`contador = 1
+suma = 0
+while contador <= 4:
+    suma = suma + contador
+    contador = contador + 1
+print(suma)`, a:10, tol:0,
+   s:["Haz una tabla con las dos variables y revisa la condición antes de cada vuelta:"],
+   table:[["Vuelta","¿contador ≤ 4?","suma","contador (al final)"],["1","1 ≤ 4 ✔","0 + 1 = 1","2"],["2","2 ≤ 4 ✔","1 + 2 = 3","3"],["3","3 ≤ 4 ✔","3 + 3 = 6","4"],["4","4 ≤ 4 ✔","6 + 4 = 10","5"],["—","5 ≤ 4 ✘ → sale","10",""]],
+   after:"Al salir del ciclo se imprime suma = 10."},
+  {k:"num", q:"El usuario escribe, en este orden: 2, 7, 1, 4. ¿Qué número se imprime?", code:`opcion = ""
+veces = 0
+while opcion != "4":
+    opcion = input("Opción: ")
+    veces = veces + 1
+print(veces)`, a:4, tol:0,
+   s:["Al inicio opcion = \"\" y es diferente de \"4\" → entra al ciclo.","Escribe 2 → veces = 1. «2» ≠ «4», sigue.","Escribe 7 → veces = 2. Sigue.","Escribe 1 → veces = 3. Sigue.","Escribe 4 → veces = 4. Ahora opcion == \"4\" → el while termina.","Se imprime 4. Así funciona el menú del caso práctico: se repite hasta que eligen «Salir»."]},
+  {k:"num", q:"Programa en Batch. ¿Cuánto vale y?", code:`@echo off
+set /a x=5
+set /a y=x*3-2
+if %y% GTR 10 (echo Mayor) else (echo Menor)`, a:13, tol:0,
+   s:["set /a x=5 → x vale 5.","y = x*3−2: primero la multiplicación, 5 × 3 = 15; luego 15 − 2 = 13.","¿13 GTR 10? (¿13 > 10?) Sí → se muestra «Mayor»."]},
+  {k:"num", q:"¿Qué valor se imprime?", code:`resultado = 2 + 3 * 4 ** 2
+print(resultado)`, a:50, tol:0,
+   s:["Jerarquía de operaciones: potencia → multiplicación/división → suma/resta.","4 ** 2 = 16","3 * 16 = 48","2 + 48 = 50"]},
+  {k:"mc", q:"Programa en Batch. ¿Qué se muestra en pantalla?", code:`@echo off
+set /a n=1
+:inicio
+echo %n%
+set /a n=n+1
+if %n% LEQ 3 goto inicio
+echo Fin`,
+   o:["1  2  3  Fin","1  2  Fin","1  2  3  4  Fin","1  Fin"], a:0,
+   s:["n = 1 → muestra 1. n pasa a 2. ¿2 ≤ 3? Sí → goto inicio.","Muestra 2. n pasa a 3. ¿3 ≤ 3? Sí → goto inicio.","Muestra 3. n pasa a 4. ¿4 ≤ 3? No → no salta.","Continúa a la siguiente línea: muestra «Fin». (LEQ = menor o igual)"]}
+];
+
+const ERR = [
+  {q:"El programa marca error al ejecutarse. ¿Cuál es el problema?", code:`numero = input("Escribe un número: ")
+if numero % 2 == 0:
+    print("Par")
+else:
+    print("Impar")`,
+   o:["Línea 1: falta convertir a número con int()","Línea 2: el operador % no existe en Python","Línea 3: print va sin paréntesis","Línea 4: else necesita una condición"], a:0,
+   s:["input() devuelve texto: «8» no es el número 8.","No se puede sacar el residuo de un texto, por eso falla la línea 2.","Corrección de la línea 1: numero = int(input(\"Escribe un número: \"))"]},
+  {q:"¿Dónde está el error?", code:`a = 5
+b = 8
+if a > b
+    print("a es mayor")`,
+   o:["Línea 3: faltan los dos puntos (:) al final del if","Línea 1: las variables van en mayúsculas","Línea 4: print no puede llevar sangría","Línea 2: el 8 debe ir entre comillas"], a:0,
+   s:["En Python, if, elif, else y while siempre terminan con dos puntos (:).","Corrección: if a > b:"]},
+  {q:"Este programa nunca termina. ¿Por qué?", code:`contador = 1
+while contador <= 5:
+    print(contador)
+print("Fin")`,
+   o:["Falta contador = contador + 1 dentro del while","El while debe cambiarse por if","print(\"Fin\") debe tener sangría","contador debe empezar en 0"], a:0,
+   s:["contador siempre vale 1, así que 1 <= 5 siempre es Verdadero.","Una condición que nunca se vuelve Falsa provoca un ciclo infinito.","Dentro del ciclo hay que agregar: contador = contador + 1"]},
+  {q:"¿Dónde está el error?", code:`opcion = input("Elige una opción: ")
+if opcion = "1":
+    print("Comparación de valores")`,
+   o:["Línea 2: para comparar se usa == y no =","Línea 1: input debe ir en mayúsculas","Línea 2: \"1\" no debe llevar comillas","Línea 3: falta un punto y coma al final"], a:0,
+   s:["= sirve para guardar un valor; == sirve para preguntar si dos valores son iguales.","Corrección: if opcion == \"1\":","Sí van comillas en \"1\" porque input() devuelve texto."]},
+  {q:"El usuario elige 9 y el programa no le avisa nada. ¿Qué falta?", code:`opcion = input("Elige 1, 2 o 3: ")
+if opcion == "1":
+    print("Comparar")
+elif opcion == "2":
+    print("Área")
+elif opcion == "3":
+    print("Par o impar")`,
+   o:["Un else al final que muestre «Opción no válida»","Cambiar todos los elif por if","Quitar las comillas de los números","Agregar un while al principio de la línea 1"], a:0,
+   s:["Si ninguna condición se cumple, Python no hace nada.","El else atrapa todos los demás casos: así se valida la opción (requisito 6 del caso práctico).","Agregar al final:  else:  print(\"Opción no válida\")"]}
+];
+
+const FILL = {
+  code:`opcion = ""
+while opcion [[0]] "4":
+    print("1. Comparar  2. Área del círculo  3. Par o impar  4. Salir")
+    opcion = [[1]]("Elige una opción: ")
+    if opcion == "1":
+        a = float(input("Primer valor: "))
+        b = float(input("Segundo valor: "))
+        if a > b:
+            print("El mayor es", a)
+        [[2]] a < b:
+            print("El mayor es", b)
+        else:
+            print("Son iguales")
+    elif opcion == "2":
+        r = float(input("Radio: "))
+        area = 3.1416 * r [[3]] 2
+        print("Área:", round(area, 2))
+    elif opcion == "3":
+        n = [[4]](input("Número entero: "))
+        if n [[5]] 2 == 0:
+            print(n, "es par")
+        else:
+            print(n, "es impar")
+    elif opcion == "4":
+        print("¡Hasta luego!")
+    [[6]]:
+        print("Opción no válida, intenta de nuevo")`,
+  ans:[["!="],["input"],["elif"],["**"],["int"],["%"],["else"]],
+  why:[
+    "Espacio 1 → <code>!=</code>: el menú se repite MIENTRAS la opción sea diferente de \"4\".",
+    "Espacio 2 → <code>input</code>: para pedir la opción al usuario.",
+    "Espacio 3 → <code>elif</code>: segunda condición dentro de la misma decisión (si no, si…).",
+    "Espacio 4 → <code>**</code>: potencia, r² se escribe r ** 2.",
+    "Espacio 5 → <code>int</code>: convierte el texto a número entero para poder usar %.",
+    "Espacio 6 → <code>%</code>: residuo; si n % 2 == 0, el número es par.",
+    "Espacio 7 → <code>else</code>: atrapa cualquier opción que no sea 1, 2, 3 o 4 (validación)."
+  ]
+};
+
+const PARSONS = [
+  {t:"Programa en Python: determinar si un número es par o impar.", lines:[
+    'n = int(input("Número: "))',
+    'if n % 2 == 0:',
+    '    print("Es par")',
+    'else:',
+    '    print("Es impar")'],
+   why:"Primero se pide el dato, después se pregunta (if) y cada print va con sangría debajo de su condición."},
+  {t:"Pseudocódigo: calcular el área de un círculo.", lines:[
+    'Inicio',
+    'Leer radio',
+    'area ← 3.1416 * radio ^ 2',
+    'Escribir area',
+    'Fin'],
+   why:"Entrada → proceso → salida. No se puede calcular el área sin leer antes el radio, ni mostrarla antes de calcularla."},
+  {t:"Python: estructura del menú principal.", lines:[
+    'opcion = ""',
+    'while opcion != "4":',
+    '    opcion = input("Elige: ")',
+    '    if opcion == "1":',
+    '        print("Comparar valores")',
+    '    elif opcion == "4":',
+    '        print("Adiós")',
+    '    else:',
+    '        print("Opción no válida")'],
+   why:"La variable se crea antes del while. Dentro del ciclo se pide la opción y luego se decide: if → elif → else (el else siempre va al final)."}
+];
+
+/* ================== UTILIDADES ================== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const codeHTML = c => '<pre class="code">'+c.split("\n").map(l=>'<span class="l">'+esc(l)+'</span>').join("")+'</pre>';
+const stepsHTML = s => '<ol>'+s.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ol>';
+function tableHTML(t){return '<table>'+t.map((r,i)=>'<tr>'+r.map(c=>i?'<td>'+esc(c)+'</td>':'<th>'+esc(c)+'</th>').join("")+'</tr>').join("")+'</table>';}
+
+let state = {};
+const results = {};
+
+/* ================== RENDER ================== */
+function renderChoiceList(containerId, data, prefix, startNum){
+  const order = shuffle(data.map((_,i)=>i));
+  state[prefix] = order.map(i=>{
+    const item = data[i];
+    const opts = shuffle(item.o.map((t,j)=>({t, ok:j===item.a})));
+    return {item, opts};
+  });
+  $(containerId).innerHTML = state[prefix].map((x,n)=>`
+    <div class="q" id="${prefix}-q${n}">
+      <span class="num">${startNum}${n+1}</span>
+      <div class="stem">${esc(x.item.q)}</div>
+      ${x.item.code?codeHTML(x.item.code):""}
+      <div class="opts">${x.opts.map((o,j)=>`<label><input type="radio" name="${prefix}${n}" value="${j}"><span>${esc(o.t)}</span></label>`).join("")}</div>
+      <div class="fb" id="${prefix}-fb${n}"></div>
+    </div>`).join("");
+}
+
+function renderMatch(){
+  const order = shuffle(MATCH.map((_,i)=>i));
+  state.match = order.map(i=>MATCH[i]);
+  const opts = MATCH_OPTS.slice().sort((a,b)=>a.localeCompare(b,"es"));
+  $("match").innerHTML = state.match.map((m,n)=>`
+    <div class="match" id="m-row${n}">
+      <div>${n+1}. ${esc(m.d)}</div>
+      <select id="m-sel${n}"><option value="">— Elige —</option>${opts.map(o=>`<option>${esc(o)}</option>`).join("")}</select>
+      <div class="fix" id="m-fix${n}"></div>
+    </div>`).join("") + '<div class="fb" id="match-fb"></div>';
+}
+
+function renderTrace(){
+  const order = shuffle(TRACE.map((_,i)=>i));
+  state.trace = order.map(i=>{
+    const item = TRACE[i];
+    return {item, opts: item.k==="mc" ? shuffle(item.o.map((t,j)=>({t,ok:j===item.a}))) : null};
+  });
+  $("trace").innerHTML = state.trace.map((x,n)=>{
+    const it = x.item;
+    const body = it.k==="mc"
+      ? `<div class="opts">${x.opts.map((o,j)=>`<label><input type="radio" name="tr${n}" value="${j}"><span>${esc(o.t)}</span></label>`).join("")}</div>`
+      : `<input class="txt" id="tr-in${n}" type="text" inputmode="decimal" placeholder="Tu respuesta" autocomplete="off">`;
+    return `<div class="q" id="tr-q${n}"><span class="num">P${n+1}</span>
+      <div class="stem">${esc(it.q)}</div>${codeHTML(it.code)}${body}<div class="fb" id="tr-fb${n}"></div></div>`;
+  }).join("");
+}
+
+function renderFill(){
+  let html = FILL.code.split("\n").map(line=>{
+    let out = esc(line).replace(/\[\[(\d)\]\]/g,(_,d)=>`<input class="blank" id="fill${d}" autocomplete="off" spellcheck="false" aria-label="Espacio ${+d+1}">`);
+    return '<span class="l">'+out+'</span>';
+  }).join("");
+  $("fill").innerHTML = '<pre class="code">'+html+'</pre><div class="fb" id="fill-fb"></div>';
+}
+
+function renderParsons(){
+  state.parsons = PARSONS.map(p=>{
+    let idx = p.lines.map((_,i)=>i), sh;
+    do { sh = shuffle(idx); } while (sh.every((v,i)=>v===i));
+    return {p, order: sh};
+  });
+  drawParsons();
+}
+function drawParsons(){
+  $("parsons").innerHTML = state.parsons.map((x,n)=>`
+    <div class="q" id="pa-q${n}"><span class="num">O${n+1}</span>
+      <div class="stem">${esc(x.p.t)}</div>
+      <ul class="plist">${x.order.map((li,pos)=>`
+        <li class="pline" id="pa-${n}-${pos}">
+          <button onclick="moveLine(${n},${pos},-1)" ${pos===0?"disabled":""} aria-label="Subir">▲</button>
+          <button onclick="moveLine(${n},${pos},1)" ${pos===x.order.length-1?"disabled":""} aria-label="Bajar">▼</button>
+          <span class="txt">${esc(x.p.lines[li])}</span></li>`).join("")}</ul>
+      <div class="fb" id="pa-fb${n}"></div></div>`).join("");
+}
+function moveLine(n,pos,dir){
+  const o = state.parsons[n].order, t = pos+dir;
+  if(t<0||t>=o.length) return;
+  [o[pos],o[t]]=[o[t],o[pos]];
+  drawParsons();
+}
+
+/* ================== REVISIÓN ================== */
+function setFb(el, ok, html){ el.className = "fb show "+(ok?"ok":"bad"); el.innerHTML = html; }
+
+function checkChoice(prefix){
+  let ok=0;
+  state[prefix].forEach((x,n)=>{
+    const q=$(`${prefix}-q${n}`), sel=q.querySelector(`input[name="${prefix}${n}"]:checked`);
+    const labels=q.querySelectorAll(".opts label");
+    labels.forEach((l,j)=>{l.classList.remove("correct","wrong"); if(x.opts[j].ok) l.classList.add("correct");});
+    const good = sel && x.opts[+sel.value].ok;
+    if(sel && !good) labels[+sel.value].classList.add("wrong");
+    q.classList.remove("ok","bad"); q.classList.add(good?"ok":"bad");
+    const right = x.opts.find(o=>o.ok).t;
+    const head = good ? "<b>¡Correcto!</b>" : (sel? "<b>Incorrecto.</b> " : "<b>Sin responder.</b> ") + "La respuesta es: <b>"+esc(right)+"</b>";
+    setFb($(`${prefix}-fb${n}`), good, head + "<br><b>Procedimiento:</b>" + stepsHTML(x.item.s));
+    if(good) ok++;
+  });
+  return {ok, total: state[prefix].length};
+}
+
+function checkMatch(){
+  let ok=0;
+  state.match.forEach((m,n)=>{
+    const v=$("m-sel"+n).value, row=$("m-row"+n), good = v===m.a;
+    row.classList.remove("ok","bad"); row.classList.add(good?"ok":"bad");
+    $("m-fix"+n).textContent = good ? "" : "Correcta: "+m.a;
+    if(good) ok++;
+  });
+  const fb=$("match-fb");
+  setFb(fb, ok===state.match.length, ok===state.match.length ? "<b>¡Todas correctas!</b>" :
+    "<b>Repasa:</b> óvalo = inicio/fin · rectángulo = proceso · rombo = decisión · paralelogramo = entrada/salida · conector = une partes del diagrama.");
+  return {ok, total: state.match.length};
+}
+
+function checkTrace(){
+  let ok=0;
+  state.trace.forEach((x,n)=>{
+    const it=x.item, q=$("tr-q"+n); let good=false, answered=true, rightTxt;
+    if(it.k==="mc"){
+      const sel=q.querySelector(`input[name="tr${n}"]:checked`), labels=q.querySelectorAll(".opts label");
+      labels.forEach((l,j)=>{l.classList.remove("correct","wrong"); if(x.opts[j].ok) l.classList.add("correct");});
+      good = sel && x.opts[+sel.value].ok; answered=!!sel;
+      if(sel && !good) labels[+sel.value].classList.add("wrong");
+      rightTxt = x.opts.find(o=>o.ok).t;
+    } else {
+      const raw=$("tr-in"+n).value.trim().replace(",",".");
+      answered = raw!=="";
+      const v=parseFloat(raw);
+      good = answered && !isNaN(v) && Math.abs(v-it.a) <= (it.tol||0) + 1e-9;
+      rightTxt = String(it.a);
+    }
+    q.classList.remove("ok","bad"); q.classList.add(good?"ok":"bad");
+    let html = good ? "<b>¡Correcto!</b>" : (answered?"<b>Incorrecto.</b> ":"<b>Sin responder.</b> ")+"La respuesta es: <b>"+esc(rightTxt)+"</b>";
+    html += "<br><b>Procedimiento paso a paso:</b>"+stepsHTML(it.s);
+    if(it.table) html += tableHTML(it.table);
+    if(it.after) html += "<p style='margin:8px 0 0'>"+esc(it.after)+"</p>";
+    setFb($("tr-fb"+n), good, html);
+    if(good) ok++;
+  });
+  return {ok, total: state.trace.length};
+}
+
+function checkFill(){
+  let ok=0; const wrong=[];
+  FILL.ans.forEach((acc,i)=>{
+    const el=$("fill"+i), v=el.value.replace(/\s+/g,"").toLowerCase();
+    const good = acc.some(a=>a.toLowerCase()===v);
+    el.classList.remove("ok","bad"); el.classList.add(good?"ok":"bad");
+    if(good) ok++; else wrong.push(i);
+  });
+  const all = ok===FILL.ans.length;
+  setFb($("fill-fb"), all, all ? "<b>¡Programa completo!</b> Este código ya cumple los requisitos del caso práctico: print, input, if/elif/else, operadores, while y validación." :
+    "<b>Revisa los espacios en rojo:</b><ol>"+wrong.map(i=>"<li>"+FILL.why[i]+"</li>").join("")+"</ol>");
+  return {ok, total: FILL.ans.length};
+}
+
+function checkParsons(){
+  let ok=0;
+  state.parsons.forEach((x,n)=>{
+    const good = x.order.every((v,i)=>v===i);
+    x.order.forEach((v,pos)=>{const li=$(`pa-${n}-${pos}`); li.classList.remove("ok","bad"); li.classList.add(v===pos?"ok":"bad");});
+    $("pa-q"+n).classList.remove("ok","bad"); $("pa-q"+n).classList.add(good?"ok":"bad");
+    const correct = "<pre class='code' style='margin-top:8px'>"+x.p.lines.map(l=>'<span class="l">'+esc(l)+'</span>').join("")+"</pre>";
+    setFb($("pa-fb"+n), good, (good?"<b>¡Orden correcto!</b> ":"<b>Las líneas en rojo están fuera de lugar.</b> ")+esc(x.p.why)+(good?"":"<br><b>Orden correcto:</b>"+correct));
+    if(good) ok++;
+  });
+  return {ok, total: state.parsons.length};
+}
+
+const CHECKERS = {mc:()=>checkChoice("mc"), match:checkMatch, trace:checkTrace, err:()=>checkChoice("err"), fill:checkFill, parsons:checkParsons};
+const NAMES = {mc:"I. Opción múltiple", match:"II. Relación de columnas", trace:"III. ¿Qué imprime?", err:"IV. Encuentra el error", fill:"V. Completa el programa", parsons:"VI. Ordena el procedimiento"};
+
+function check(key){
+  const r = CHECKERS[key]();
+  results[key]=r;
+  $("s-"+key).textContent = `${r.ok} / ${r.total}`;
+  updateTop();
+  return r;
+}
+function updateTop(){
+  const ks=Object.keys(results); if(!ks.length){$("topScore").textContent="";return;}
+  let ok=0,t=0; ks.forEach(k=>{ok+=results[k].ok;t+=results[k].total;});
+  $("topScore").textContent = `Aciertos revisados: ${ok}/${t}`;
+}
+
+function gradeAll(){
+  let ok=0,t=0, rows="";
+  Object.keys(CHECKERS).forEach(k=>{const r=check(k); ok+=r.ok; t+=r.total;
+    const pct=Math.round(r.ok/r.total*100);
+    rows+=`<tr><td><a href="#b${Object.keys(CHECKERS).indexOf(k)+1}">${NAMES[k]}</a></td><td>${r.ok} / ${r.total}</td><td>${pct}%${pct<70?" ← repasa":""}</td></tr>`;});
+  const grade = (ok/t*10).toFixed(1);
+  const msg = grade>=9 ? "¡Excelente! Estás listo para el examen." : grade>=7 ? "Vas bien. Revisa los procedimientos de las preguntas en rojo." : "Repasa los bloques marcados y vuelve a intentarlo con «Nuevo intento».";
+  $("summary").className="show";
+  $("summary").innerHTML = `<h2>Resultado</h2><div class="big">${grade} / 10</div><p>${ok} de ${t} aciertos. ${msg}</p>
+    <table><tr><th>Bloque</th><th>Aciertos</th><th>%</th></tr>${rows}</table>`;
+  $("summary").scrollIntoView({behavior:"smooth"});
+}
+
+function resetAll(){
+  if(!confirm("¿Empezar un nuevo intento? Se borrarán tus respuestas.")) return;
+  for(const k in results) delete results[k];
+  Object.keys(CHECKERS).forEach(k=>$("s-"+k).textContent="");
+  $("summary").className=""; updateTop(); init();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function init(){
+  renderChoiceList("mc", MC, "mc", "");
+  renderMatch();
+  renderTrace();
+  renderChoiceList("err", ERR, "err", "E");
+  renderFill();
+  renderParsons();
+}
+init();
+</script>
+</body>
+</html>
